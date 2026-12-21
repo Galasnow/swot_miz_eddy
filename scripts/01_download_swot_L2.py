@@ -1,15 +1,13 @@
 from pathlib import Path
 from typing import List
 
-# root of repo (parent of scripts/)
-REPO_ROOT = Path(__file__).resolve().parents[1]
-
 import earthaccess
 from earthaccess import DataGranule
 import shapely
 
 from swot_miz_eddy.common.geo_utils import build_polygon
 from swot_miz_eddy.common.swot_filename import SWOTFilename, find_similar_swot_filename
+from swot_miz_eddy.paths import load_paths
 
 ### Config
 tmin = "2023-08-01 00:00:00"
@@ -17,23 +15,35 @@ tmax = "2024-07-31 23:59:59"
 
 product_type = "Expert"
 # product_type = "Unsmoothed"
-roi_shp_path = REPO_ROOT / "data" / "mask" / "research_area_enclosing" / "research_area_enclosing.shp"
+
+# All directories/masks come from the path configuration: repository-root configs/paths.yaml (local override, optional) > package default
+# swot_miz_eddy/configs/paths.default.yaml (relative paths under data/).
+PATHS_CONFIG, PATHS_SOURCE = load_paths()
 
 if product_type == "Expert":
-    download_dir = Path(r'F:\eddy\expert')
+    download_dir = Path(PATHS_CONFIG['expert_nc_dir'])
 elif product_type == "Unsmoothed":
-    download_dir = Path(r'F:\eddy\unsmoothed')
+    download_dir = Path(PATHS_CONFIG['unsmoothed_nc_dir'])
 else:
-    raise RuntimeError
+    raise RuntimeError(f'Unknown product type: {product_type}')
+
+# Download search uses only the simplified enclosing mask (research_area_enclosing) to avoid timeouts caused by complex detailed polygons;
+# it is not used for pixel-level masking/clipping.
+roi_shp_path = Path(PATHS_CONFIG['download_mask_path'])
+if not roi_shp_path.is_file():
+    raise FileNotFoundError(f'download_mask_path not found: {roi_shp_path}')
 
 filter_output_existence = True
-output_npz_dir = r'D:\eddy\new_variables\npz'
-output_tif_dir = r'D:\eddy\new_variables\tif'
+output_npz_dir = PATHS_CONFIG['output_npz_dir']
+output_tif_dir = PATHS_CONFIG['output_tif_dir']
 filter_nc_file_existence = True
 ###
 
+print(f'Paths config: {PATHS_SOURCE}')
+print(f'Download dir: {download_dir}')
+
 if not download_dir.is_dir():
-    download_dir.mkdir()
+    download_dir.mkdir(parents=True, exist_ok=True)
 search_area = build_polygon(str(roi_shp_path))
 polygon = shapely.geometry.polygon.orient(shapely.Polygon(search_area), sign=1).exterior.coords
 
