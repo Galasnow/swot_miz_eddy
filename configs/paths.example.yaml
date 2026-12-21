@@ -1,0 +1,61 @@
+# Local path configuration example — optional.
+#
+# You can run without creating configs/paths.yaml: tools fall back to the default configuration shipped with the package,
+#   swot_miz_eddy/configs/paths.default.yaml
+# whose paths are all relative to the project root and point to data/ in the repository
+# (data/raw, data/processed, data/results).
+#
+# When local overrides are needed (for example, keeping .nc/.npz/.tif files on another drive while placing only
+# analysis results under the repository's data/), copy this file to configs/paths.yaml and edit it for your machine:
+#
+#   cp configs/paths.example.yaml configs/paths.yaml
+#
+# configs/paths.yaml is ignored by .gitignore and is not committed. It overrides the defaults as a whole, not
+# key by key, so all keys below must be included. Absolute and relative paths can be mixed:
+#
+#   unsmoothed_nc_dir: 'F:\eddy\unsmoothed'      # absolute path: used as-is, pointing to your existing .nc files
+#   expert_nc_dir:     'F:\eddy\expert'
+#   output_npz_dir:    'D:\eddy\new_variables\npz'
+#   output_tif_dir:    'D:\eddy\new_variables\tif'
+#   output_marker_dir: 'D:\eddy\new_variables\marker'
+#   results_dir:       data/results              # relative path: stored in the repository at data/results
+#
+# Bases for relative paths (highest → lowest):
+#   SWOTMIZ_ROOT environment variable > source checkout root (directory containing pyproject.toml) > current working directory
+# Absolute paths are used as-is (normalized).
+#
+# Per-key environment variable overrides (take precedence over file contents):
+#   SWOTMIZ_PATHS               path to another paths.yaml file (a missing file raises an error)
+#   SWOTMIZ_ROOT                base directory for relative paths
+#   SWOTMIZ_UNSMOOTHED_NC_DIR / SWOTMIZ_EXPERT_NC_DIR
+#   SWOTMIZ_OUTPUT_NPZ_DIR / SWOTMIZ_OUTPUT_TIF_DIR / SWOTMIZ_OUTPUT_MARKER_DIR
+#   SWOTMIZ_RESULTS_DIR
+#   SWOTMIZ_MASK_PATH           none/null means use extent instead
+#   SWOTMIZ_DOWNLOAD_MASK_PATH  simplified mask for download search / quick filtering
+#   SWOTMIZ_EXTENT              format: -80,45,58.5,78 (lon_min,lon_max,lat_min,lat_max)
+#
+# Write Windows paths in single quotes: backslashes inside YAML single quotes are not escaped.
+
+# --- Inputs -----------------------------------------------------------------
+unsmoothed_nc_dir: data/raw/unsmoothed
+expert_nc_dir: data/raw/expert
+
+# --- Study area -------------------------------------------------------------
+# ROI mask (.gpkg / .shp); null means use extent instead.
+# Derived from OSM land polygons and distributed with the repository under ODbL 1.0 (see THIRD_PARTY_NOTICES.md).
+mask_path: data/mask/research_area/research_area.shp
+# Simplified enclosing mask (research_area_enclosing): used only for search during downloads (earthaccess polygon)
+# and quick filtering, to avoid search/download timeouts caused by complex detailed polygons; do not use it for
+# pixel-level masking/clipping.
+download_mask_path: data/mask/research_area_enclosing/research_area_enclosing.shp
+# [lon_min, lon_max, lat_min, lat_max]; applies when mask_path is null.
+# Study area of the paper: 80°W–45°E, 58.5°N–78°N.
+extent: [-80.0, 45.0, 58.5, 78.0]
+
+# --- Output -----------------------------------------------------------------
+output_npz_dir: data/processed/npz
+output_tif_dir: data/processed/tif
+# Directory for "no valid data inside mask" markers (json), stored separately from npz/tif
+output_marker_dir: data/processed/marker
+# Directory for results of subsequent analyses (gpkg, statistical tables, figures, etc.)
+results_dir: data/results

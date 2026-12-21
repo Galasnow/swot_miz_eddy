@@ -12,6 +12,7 @@ dependencies = [
     "earthaccess>=0.19",
     "shapely",
     "numpy",
+    "pyyaml>=6.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -19,3 +20,8 @@ dependencies = [
 # otherwise setuptools treats valid identifier-named dirs like configs/ and data/ as
 # packages too (scripts/ is already in its default exclude list).
 include = ["swot_miz_eddy*"]
+
+[tool.setuptools.package-data]
+# The preprocessing recipe ships with the package (it contains no absolute paths).
+# Machine-specific paths live in configs/paths.yaml at the repo root, outside the package.
+swot_miz_eddy = ["configs/*.yaml"]

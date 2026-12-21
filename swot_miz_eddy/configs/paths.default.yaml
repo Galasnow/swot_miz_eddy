@@ -1,0 +1,27 @@
+# Repository default paths (shipped with the package as a read-only fallback).
+
+# --- Inputs -----------------------------------------------------------------
+# Directory containing the Unsmoothed (L2) nc files
+unsmoothed_nc_dir: data/raw/unsmoothed
+# Directory containing the Expert nc files (used to interpolate wind fields / SWH onto the Unsmoothed grid)
+expert_nc_dir: data/raw/expert
+
+# --- Study area -------------------------------------------------------------
+# ROI mask (.gpkg / .shp); null means use extent instead.
+# Derived from OSM land polygons and distributed with the repository under ODbL 1.0 (see THIRD_PARTY_NOTICES.md).
+mask_path: data/mask/research_area/research_area.shp
+# Simplified enclosing mask (research_area_enclosing): used only for search during downloads (earthaccess polygon)
+# and quick filtering, to avoid search/download timeouts caused by complex detailed polygons; do not use it for
+# pixel-level masking/clipping.
+download_mask_path: data/mask/research_area_enclosing/research_area_enclosing.shp
+# [lon_min, lon_max, lat_min, lat_max]; applies when mask_path is null.
+# Study area of the paper: 80°W–45°E, 58.5°N–78°N.
+extent: [-80.0, 45.0, 58.5, 78.0]
+
+# --- Output -----------------------------------------------------------------
+output_npz_dir: data/processed/npz
+output_tif_dir: data/processed/tif
+# Directory for "no valid data inside mask" markers (json), stored separately from npz/tif
+output_marker_dir: data/processed/marker
+# Directory for results of subsequent analyses (gpkg, statistical tables, figures, etc.)
+results_dir: data/results

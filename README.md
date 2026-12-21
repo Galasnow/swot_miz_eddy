@@ -29,3 +29,21 @@ Check that the package resolves:
 python -c "import swot_miz_eddy; print(swot_miz_eddy.__version__)"
 # 0.1.0
 ```
+
+## Configuration
+
+- **Paths** — no setup is needed for a fresh clone: `swot_miz_eddy/configs/paths.default.yaml`
+  (shipped in the wheel) points every directory at the repository `data/` tree with relative paths:
+To override on your machine — for example keep the `.nc`/`.npz`/`.tif` on another drive while
+writing analysis results into the repository — copy the template to `configs/paths.yaml` and edit it:
+
+```bash
+cp configs/paths.example.yaml configs/paths.yaml
+```
+
+`configs/paths.yaml` is machine-specific and **not committed**. It replaces the built-in default
+as a whole (write every key); absolute and relative paths can be mixed, e.g.
+`unsmoothed_nc_dir: 'F:\eddy\unsmoothed'` with `results_dir: data/results`.
+
+Relative paths are resolved against, in order: `SWOTMIZ_ROOT` → the source checkout root
+(directory containing `pyproject.toml`) → current working directory. Absolute paths are used as-is.

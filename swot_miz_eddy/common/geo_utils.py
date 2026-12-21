@@ -36,8 +36,14 @@ def build_polygon(shapefile_path) -> List:
 if __name__ == "__main__":
     import logging
     from pathlib import Path
-    # root of repo (parent of scripts/)
-    REPO_ROOT = Path(__file__).resolve().parents[2]
-    roi_shp_path = REPO_ROOT / "data" / "mask" / "research_area_enclosing" / "research_area_enclosing.shp"
-    roi_polygon = build_polygon(roi_shp_path)
+
+    from swot_miz_eddy.paths import load_paths
+
+    # Load paths from the path configuration, as in scripts/01_download_swot_L2.py.
+    PATHS_CONFIG, PATHS_SOURCE = load_paths()
+    print(f"Paths config: {PATHS_SOURCE}")
+    roi_shp_path = Path(PATHS_CONFIG["download_mask_path"])
+    if not roi_shp_path.is_file():
+        raise FileNotFoundError(f"download_mask_path not found: {roi_shp_path}")
+    roi_polygon = build_polygon(str(roi_shp_path))
     print(f'{roi_polygon = }')
