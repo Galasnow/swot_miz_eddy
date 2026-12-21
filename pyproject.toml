@@ -10,8 +10,10 @@ requires-python = ">=3.10"
 # gdal is not included here. Use Conda to install gdal
 dependencies = [
     "earthaccess>=0.19",
-    "shapely",
     "numpy",
+    "scipy",
+    "shapely>=2.0.0",
+    "pyproj"
     "pyyaml>=6.0",
 ]
 
