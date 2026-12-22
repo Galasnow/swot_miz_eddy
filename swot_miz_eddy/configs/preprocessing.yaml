@@ -1,0 +1,50 @@
+# Preprocessing recipe (read-only, shipped with the package): loaded by
+# load_preprocessing_config() in swot_miz_eddy/preprocess/config.py;
+# the entry point is scripts/02_L2_nc_to_npz.py.
+# It is kept separate from machine-specific paths, which live in configs/paths.yaml at the repository root.
+#
+# Only keys that are versioned and identical across machines belong here. All keys are required: a missing key raises
+# an error instead of falling back to a default (misspelled key names are also reported). If a key appears in both the
+# recipe and the paths file, an error is raised to avoid having two sources of truth.
+
+# Variables used in the "valid-value intersection": every listed variable must have a valid value for a pixel to be output.
+# Therefore, only variables that are valid almost everywhere are included.
+variables: ['sig0_karin_2', 'ssha_karin_2', 'ssha_karin_2_qual',
+            'ssh_karin_2', 'sea_state_bias_cor_2',
+            'ssh_karin_uncert']
+
+# Additional variables: read from the same Unsmoothed group but not part of the intersection above;
+# each keeps its own NaN distribution.
+extra_variables: ['volumetric_correlation', 'volumetric_correlation_uncert']
+
+# Variables in the Expert file that must be interpolated onto the Unsmoothed grid: {variable name: 'cubic' | 'nearest'}.
+# swh_ssb_cor_source_2 is a bit flag (flag_masks 1/2/4; 0 = no SWH information used, mostly land);
+# cubic interpolation can produce invalid flag values such as 1.5/2.7 near coastlines, so only nearest-neighbor can be used.
+expert_variables: {'swh_model': 'cubic', 'swh_ssb_cor_source_2': 'nearest'}
+
+# Value range limits for interpolated results: {variable name: [valid_min, valid_max]}; null means no limit at that end.
+# CloughTocher can overshoot near the boundaries of valid source points, while the ranges declared by the two products
+# are [0, ∞) and [0, 100] (%), respectively; here interpolated results are clamped back to the product-declared ranges
+# (the same treatment is applied to npz and tif).
+# Use output names for variables (ice_conc -> ice_concentration).
+expert_variable_clip: {'swh_model': [0.0, null], 'ice_concentration': [0.0, 100.0]}
+
+# Crossover calibration for Level-2 data. Recommended to set to True.
+# See SWOT Science Data Products User Handbook Section 6.9 and 9.4.2.
+crossover_calibration: true
+
+# Whether to generate GeoTIFFs (bool). When false, only npz is written: no tif files are written, the tif output
+# directory is not created, and existing local tif files are not checked (skipping is based only on whether the npz exists).
+generate_tif: true
+
+# tif band order (optional): listed bands are placed first in this order; unlisted bands are appended after them.
+# npz key names are unaffected.
+tif_band_order: ['sig0_karin_2', 'ssha_karin_2', 'ssha_karin_2_qual',
+                 'ice_concentration', 'incidence_angle_in_degree', 'wind_speed_u',
+                 'wind_speed_v', 'adt', 'time_value']
+
+cores: 4
+# Number of files each worker processes before restarting (null means no restart).
+# Peak memory for a single file is about 0.3-0.4 GB; restarting during long runs over thousands of files can release
+# fragmented memory, at the cost of rebuilding the expert filename index / mask polygon cache (a few seconds per worker).
+worker_max_tasks_per_child: 50

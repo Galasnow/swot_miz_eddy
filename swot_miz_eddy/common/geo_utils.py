@@ -66,6 +66,22 @@ def build_polygon(shapefile_path) -> List:
     return polygon_list
 
 
+def get_extent(vector_file_path):
+    """Read the extent of a vector file, cached by path so each group / file does not
+    reopen it.
+
+    The returned value is the cached tuple; callers must only read it, never modify it.
+    """
+    cache_key = str(vector_file_path)
+    extent = _vector_extent_cache.get(cache_key)
+    if extent is None:
+        dataset = ogr.Open(vector_file_path, 0)
+        layer = dataset.GetLayer(0)
+        extent = layer.GetExtent()
+        _vector_extent_cache[cache_key] = extent
+    return extent
+
+
 def _load_geopackage_polygons(gpkg_path: str) -> list:
     """Read the polygons of a GeoPackage (WKB -> Shapely), cached by path.
 

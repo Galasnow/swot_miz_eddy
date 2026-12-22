@@ -180,5 +180,19 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
+# Python packaging / editable install artifacts
+dist/
+build/
+*.egg-info/
+.venv/
+.tmp-build/
 # Local machine configuration (input/output directories, mask path); see configs/paths.example.yaml
 configs/paths.yaml
+
+# Working data generated/downloaded locally: never commit.
+# The annotated dataset is distributed only through GitHub Releases (not in the repository).
+data/raw/
+data/processed/
+data/results/
+data/dataset/
+
